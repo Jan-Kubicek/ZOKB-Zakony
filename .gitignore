@@ -1,0 +1,43 @@
+
+# Python – virtuální prostředí
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Tajné údaje a API klíče
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Výstupy auditů a síťových skenů
+output/
+reports/
+scans/
+*.nmap
+*.gnmap
+*.xml
+
+# Logy a dočasné soubory
+*.log
+logs/
+tmp/
+temp/
+
+# Lokální konfigurace se skutečnými údaji
+config.local.yaml
+company.local.yaml
+scope.local.yaml
+
+# Editory a operační systém
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
