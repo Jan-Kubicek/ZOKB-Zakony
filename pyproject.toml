@@ -1,0 +1,15 @@
+[project]
+name = "cyberaudit-ai"
+version = "0.1.0"
+description = "AI-assisted compliance and security audit pipeline (ZoKB/NIS2/GDPR) with Gemini skills"
+requires-python = ">=3.10"
+dependencies = ["google-genai>=1.0", "pydantic>=2.6", "pyyaml>=6.0", "requests>=2.31", "psutil>=5.9"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+auditor = "auditor.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["auditor*"]

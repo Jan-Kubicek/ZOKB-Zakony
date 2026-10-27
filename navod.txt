@@ -1,0 +1,633 @@
+Komplexní návod ke spuštění projektu projekt-zakony
+
+Prostředí: Windows 10/11, PowerShell, Python, Nmap a Google Gemini API
+
+Účel projektu: Automatizované shromáždění informací o síťové infrastruktuře, identifikace aktiv, předběžné posouzení právních povinností a tvorba podkladů pro bezpečnostní audit společnosti.
+
+1. Jak projekt funguje
+
+Projekt je rozdělený do několika navazujících kroků. Každý krok vytváří vlastní JSON soubor, který slouží jako vstup pro další fáze.
+
+Krok
+
+Název
+
+Účel
+
+1
+
+profile
+
+Načtení a případné obohacení profilu společnosti
+
+2
+
+scan
+
+Zjištění aktivních hostitelů, otevřených portů a služeb pomocí Nmapu
+
+3
+
+legal
+
+Předběžné posouzení relevantních právních předpisů
+
+4
+
+assets
+
+Identifikace technických a obchodních aktiv
+
+5
+
+risks
+
+Identifikace a hodnocení rizik
+
+6
+
+measures
+
+Návrh bezpečnostních opatření
+
+7
+
+todo
+
+Vytvoření seznamu dalších úkolů
+
+Po dokončení všech kroků projekt podle implementace pipeline vytváří také výslednou zprávu report.md.
+
+Jak vypadají výstupy
+
+output/
+└── 20261027-231341/
+    ├── profile.json
+    ├── scan.json
+    ├── legal.json
+    ├── assets.json
+    ├── risks.json
+    ├── measures.json
+    ├── todo.json
+    ├── prompts/
+    └── report.md
+
+Jde o příklad struktury výstupní složky. Jednotlivé soubory vznikají postupně; dokud běh není dokončen, některé z nich nemusí existovat.
+
+Základní pravidlo: všechny kroky jednoho auditu musí používat stejný identifikátor běhu, pokud mají navazovat na již uložené výsledky.
+
+2. Požadavky na prostředí
+
+2.1 Python
+
+Otevři PowerShell v kořenové složce projektu:
+
+cd "$HOME\Desktop\byznys\projekt-zakony"
+
+Ověř Python:
+
+python --version
+
+Doporučuji používat verzi Pythonu požadovanou projektem. Pokud máš soubor pyproject.toml, requirements.txt nebo dokumentaci s uvedenou verzí, řiď se jí.
+
+2.2 Virtuální prostředí
+
+Pokud již máš virtuální prostředí .venv, aktivuj ho:
+
+.\.venv\Scripts\Activate.ps1
+
+Pokud prostředí ještě neexistuje:
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+Po aktivaci se na začátku příkazového řádku objeví (.venv).
+
+Pokud PowerShell blokuje spuštění aktivačního skriptu, lze pro aktuální relaci použít:
+
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+
+Toto nastavení platí pouze pro aktuální relaci PowerShellu.
+
+2.3 Instalace závislostí
+
+Nejprve zjisti, jaké instalační soubory projekt obsahuje:
+
+Get-ChildItem -Force
+
+Pokud projekt obsahuje requirements.txt:
+
+python -m pip install -r requirements.txt
+
+Pokud používá pyproject.toml, ověř jeho instalační konfiguraci a případně použij instalaci projektu podle dokumentace, například:
+
+python -m pip install -e .
+
+Tyto varianty nejsou zaměnitelné ve všech projektech. Použij tu, která odpovídá skutečnému nastavení repozitáře.
+
+2.4 Nmap
+
+Nmap zajišťuje síťový sken. V našem prostředí byla ověřena verze Nmap 7.98 a Npcap 1.83.
+
+Ověř instalaci:
+
+nmap --version
+
+Pokud příkaz není rozpoznán, ověř, zda je Nmap nainstalovaný a zda jeho instalační adresář figuruje v systémové proměnné PATH.
+
+Na Windows je pro některé druhy skenování důležitý také Npcap. Pokud skenování selhává, ověř jeho instalaci, stav a oprávnění.
+
+3. Konfigurace projektu
+
+Před prvním spuštěním zkontroluj především následující soubory:
+
+config.yaml
+
+company.yaml
+
+scope.yaml
+
+Přesný obsah a význam všech parametrů se řídí implementací projektu.
+
+3.1 config.yaml
+
+V našem dosavadním prostředí byla ověřena tato konfigurace rozsahu:
+
+authorization:
+  confirmed: true
+  authorized_by: "Jméno odpovědné osoby"
+  date: "2026-10-27"
+  document_ref: "SOUHLAS-001"
+
+auto_detect_local_network: false
+targets:
+  - "192.0.2.0/24"
+exclude: []
+allow_public: false
+max_hosts: 1024
+nmap_profile: quick
+
+Význam důležitých položek:
+
+authorization.confirmed – potvrzení oprávnění k provedení testu podle pravidel projektu.
+
+authorized_by – odpovědná osoba.
+
+date a document_ref – datum a identifikace souhlasu.
+
+targets – rozsah adres, který se má testovat.
+
+exclude – adresy nebo rozsahy, které mají být vyloučeny.
+
+allow_public – nastavení týkající se veřejných cílů.
+
+max_hosts – limit počtu hostitelů podle implementace.
+
+nmap_profile – zvolený profil skenování.
+
+Důležité: uvedený rozsah 192.0.2.0/24 je konkrétní konfigurace použitá při našem testu, nikoli univerzální hodnota pro každou síť. Nahraď ho skutečným rozsahem, pro který máš oprávnění.
+
+Zástupné údaje odpovědné osoby a dokumentu souhlasu musíš nahradit skutečnými hodnotami. Samotné nastavení confirmed: true není náhradou za skutečné oprávnění.
+
+3.2 company.yaml
+
+Tento soubor představuje vstupní profil společnosti. Zkontroluj zejména:
+
+název společnosti a IČO,
+
+stát a velikost podniku,
+
+odvětví a pododvětví,
+
+kód CZ-NACE, pokud je znám,
+
+zpracování osobních údajů,
+
+přijímání platebních karet,
+
+další informace důležité pro právní a bezpečnostní posouzení.
+
+V dosavadním testu profil obsahoval ukázkové údaje, například Název tvé firmy a IČO 12345678.
+
+Tyto hodnoty jsou pouze testovací. Pokud je ponecháš, mohou se následné analýzy opírat o nesprávné předpoklady.
+
+3.3 scope.yaml
+
+Tento soubor se předává jako vstup pro definici rozsahu skenování prostřednictvím argumentu --scope.
+
+Ověř jeho existenci:
+
+Test-Path .\scope.yaml
+
+Pokud vrátí False, nezakládej automaticky nový soubor s odhadnutou strukturou. Nejdříve zjisti, jaký formát očekává auditor.scanner.scope.Scope.load().
+
+4. Konfigurace Google Gemini API
+
+Projekt používá Gemini pro kroky, které vytvářejí analýzy nebo návrhy pomocí AI. V dosavadním výpisu se zobrazovaly modely gemini-3.5-flash.
+
+Před spuštěním ověř:
+
+zda máš platný přístup ke Google Gemini API,
+
+zda je API klíč uložen způsobem, který projekt očekává,
+
+zda je vybraný model dostupný pro tvůj účet,
+
+zda máš nastavené případné limity a fakturaci.
+
+Konkrétní název proměnné prostředí ani umístění API klíče zde nelze bezpečně určit bez kontroly konfigurace projektu. Řiď se implementací auditor/ai/gemini.py a nastavením v projektu.
+
+API klíč nevkládej do veřejného repozitáře, reportu ani sdílených promptů.
+
+Režimy práce s AI
+
+Projekt nabízí parametr --ai-mode:
+
+Režim
+
+Chování
+
+ask
+
+Před odesláním se zeptá na potvrzení; výchozí režim
+
+auto
+
+Odesílá požadavky automaticky bez jednotlivých potvrzení
+
+manual
+
+Neodesílá požadavky automaticky; prompty lze zpracovat ručně
+
+Pro první spuštění doporučuji ask.
+
+Při zobrazení nabídky:
+
+Y – potvrdit aktuální odeslání,
+
+A – povolit všechna následná odeslání v daném běhu,
+
+V – zobrazit prompt,
+
+M – přejít k ručnímu zpracování,
+
+N – zastavit před odesláním.
+
+Před odesláním zkontroluj, jaká data prompt obsahuje. Mohou v něm být údaje o společnosti, infrastruktuře a bezpečnostním stavu.
+
+5. Kontrola před spuštěním
+
+Před zahájením auditu doporučuji provést tyto kontroly:
+
+python --version
+nmap --version
+Test-Path .\config.yaml
+Test-Path .\company.yaml
+Test-Path .\scope.yaml
+
+Potom zkontroluj konfiguraci a oprávnění k testovanému rozsahu.
+
+Ujisti se, že:
+
+testované adresy patří do schváleného rozsahu,
+
+vyloučené adresy jsou správně nastavené,
+
+profil společnosti obsahuje skutečné údaje,
+
+API klíč je nastaven,
+
+máš dostatek času na skenování,
+
+výstupní adresář je dostupný pro zápis.
+
+6. První kompletní spuštění
+
+V aktivovaném virtuálním prostředí spusť:
+
+python -m auditor run --company company.yaml --scope scope.yaml --config config.yaml --ai-mode ask
+
+Pokud používáš výchozí názvy souborů, některé argumenty lze vynechat, ale jejich explicitní uvedení zlepšuje přehlednost.
+
+Pipeline postupně provede kroky:
+
+profile
+
+scan
+
+legal
+
+assets
+
+risks
+
+measures
+
+todo
+
+Při úspěšném dokončení všech kroků by měla být vytvořena také zpráva report.md.
+
+Jak dlouho běh trvá
+
+V našem konkrétním testu trval Nmap sken přibližně 240 sekund. Celý audit může trvat déle podle počtu hostitelů, dostupnosti API, množství dat a počtu AI požadavků.
+
+Neukončuj proces jen proto, že několik desítek sekund nevidíš nový výstup. Pokud se však běh opakovaně ukončuje, ověř výstup a poslední chybovou zprávu.
+
+7. Význam jednotlivých výstupů
+
+profile.json
+
+Obsahuje profil společnosti a údaje použité pro další posouzení.
+
+Zkontroluj, že odpovídá skutečnosti a že případné neznámé hodnoty nejsou bezdůvodně nahrazeny odhady.
+
+scan.json
+
+Obsahuje síťové výsledky. V našem ověřeném běhu obsahoval 17 hostitelů a celkem 13 otevřených portů.
+
+U jednoho hostitele 192.0.2.1 byly zjištěny mimo jiné služby:
+
+TCP/23 – Telnet,
+
+TCP/2000 – MikroTik bandwidth-test.
+
+U 192.0.2.2 byly zjištěny služby na TCP/53, TCP/80 a TCP/443.
+
+Otevřený port sám o sobě není důkazem zranitelnosti. Je potřeba ověřit, zda je služba očekávaná, správně nakonfigurovaná a aktualizovaná.
+
+legal.json
+
+Obsahuje předběžné posouzení právních předpisů a případné otevřené otázky.
+
+Výstupy týkající se českého zákona o kybernetické bezpečnosti, NIS2, GDPR, DORA nebo PCI DSS ověř podle skutečného profilu, konkrétního odvětví a právních podmínek.
+
+assets.json
+
+Obsahuje identifikovaná technická a obchodní aktiva.
+
+U každého aktiva kontroluj:
+
+jednoznačný identifikátor,
+
+název a typ,
+
+přiřazení k hostitelům,
+
+kritičnost,
+
+klasifikaci dat,
+
+důkazy,
+
+míru jistoty.
+
+Rozlišuj mezi skutečně zjištěnými aktivy a aktivy pouze odhadnutými podle profilu firmy. Například ERP nebo výrobní dokumentace nemusí být síťovým skenem vůbec potvrzeny.
+
+risks.json
+
+Očekávaný výstup kroku hodnocení rizik. Kontroluj, zda jednotlivá rizika odkazují na skutečná zjištění a zda je odůvodněna jejich závažnost.
+
+measures.json
+
+Očekávaný výstup s návrhy bezpečnostních opatření. Každé opatření by mělo být přiřaditelné ke konkrétnímu riziku nebo požadavku.
+
+todo.json
+
+Očekávaný seznam navazujících úkolů. Měl by pomoci převést zjištění do konkrétních kroků, odpovědností a priorit.
+
+report.md
+
+Výsledná zpráva, která by měla shrnovat dokončené části auditu. Před předáním ji zkontroluj, zda neobsahuje testovací údaje, nepodložená tvrzení nebo chybějící části.
+
+8. Pokračování po chybě bez opakování Nmapu
+
+Tohle je jedna z nejdůležitějších částí provozu projektu.
+
+Každý běh má vlastní složku v output. Identifikátor běhu odpovídá názvu této složky.
+
+Například:
+
+output/20261027-231341/
+
+Pokud chceš pokračovat ve stejném běhu, musíš použít stejný identifikátor:
+
+python -m auditor run --only assets --run-id 20261027-231341
+
+Tím se projekt pokusí provést pouze krok assets a načíst ostatní dostupné výsledky z příslušné složky.
+
+Pokračování od určité fáze
+
+Například:
+
+python -m auditor run --from risks --run-id 20261027-231341
+
+Tento příkaz spustí kroky od risks včetně následujících fází pipeline.
+
+Před použitím ověř, že jsou v dané složce uloženy všechny potřebné vstupy z předchozích kroků.
+
+Spuštění pouze jednoho kroku
+
+python -m auditor run --only legal --run-id 20261027-231341
+
+Tento příkaz předpokládá, že požadované vstupy, zejména profile.json, jsou dostupné v daném běhu.
+
+Nespouštěj izolovaný krok v nové složce a neočekávej, že automaticky najde soubory z jiných běhů. Právě tak vznikla chyba KeyError: 'profile'.
+
+Použití hotového skenu
+
+Argument --scan-file umožňuje kroku scan použít existující JSON místo nového skenování.
+
+Například při novém běhu:
+
+python -m auditor run --scan-file .\output\20261027-231341\scan.json --ai-mode ask
+
+Tento příkaz je určen pro spuštění pipeline, která nejprve vytvoří nebo načte profil a potom použije dodaný sken.
+
+Samotný --scan-file však nenahrazuje chybějící profile.json při izolovaném spuštění kroku legal. Parametr je potřeba používat s ohledem na to, který krok právě vykonáváš.
+
+9. Řešení nejčastějších problémů
+
+A. KeyError: 'profile'
+
+Příčina: krok očekává profil v ctx.state, ale výsledek není načtený do aktuálního běhu.
+
+Postup:
+
+Zkontroluj existenci profile.json.
+
+Ověř, že se nachází ve složce stejného běhu jako ostatní vstupy.
+
+Spusť krok znovu se správným --run-id.
+
+B. Gemini API vrací 503
+
+Příčina: služba je dočasně nedostupná nebo nemá dostupnou kapacitu.
+
+Postup:
+
+Zkontroluj, zda výstupní JSON již existuje.
+
+Pokud existuje, ověř, zda obsahuje kompletní a platný výsledek.
+
+Pokud neexistuje, počkej a zopakuj pouze příslušný krok ve stejném běhu.
+
+Pokud se chyba opakuje, ověř dostupnost modelu, limity a konfiguraci API.
+
+Neopakuj automaticky celý audit, pokud už síťový sken proběhl.
+
+C. Výstup obsahuje chybně zobrazenou češtinu
+
+Například PowerShell může zobrazit:
+
+niĹľĹˇĂ­ povinnosti
+
+Přitom soubor může obsahovat správný český text v UTF-8.
+
+Ověření:
+
+python -c "import json,pathlib; p=pathlib.Path(r'output\20261027-231341\legal.json'); d=json.loads(p.read_text(encoding='utf-8')); print(repr(d['applicable'][0]['regime']))"
+
+Pokud se zobrazí nižší povinnosti, jsou data v pořádku a problém je pouze v jejich prezentaci.
+
+D. Sken trvá několik minut
+
+To je při skenování více hostitelů možné.
+
+Před opakováním ověř, zda už výsledek existuje:
+
+Test-Path .\output\20261027-231341\scan.json
+
+Po dokončení skenu znovu nespouštěj Nmap jen kvůli chybě v pozdějším kroku.
+
+E. JSON existuje, ale není kompletní
+
+Ověř jeho syntaxi:
+
+python -c "import json,pathlib; p=pathlib.Path(r'output\20261027-231341\assets.json'); d=json.loads(p.read_text(encoding='utf-8')); print('JSON OK'); print('Aktiva:',len(d.get('assets',[])))"
+
+Pokud se objeví JSONDecodeError, soubor není platný JSON a je potřeba zjistit, zda byl zápis přerušen nebo zda výstup nebyl správně vytvořen.
+
+10. Kontrola kvality výsledků
+
+Před dokončením auditu proveď minimálně následující kontrolu.
+
+Síťová zjištění
+
+Odpovídá rozsah skenování schválenému zadání?
+
+Jsou nalezená zařízení skutečně součástí posuzované sítě?
+
+Jsou služby správně identifikované?
+
+Jsou rizikové služby ověřené, nikoli jen automaticky označené?
+
+Inventář aktiv
+
+Má každé aktivum jednoznačné ID?
+
+Je zřejmé, co je potvrzené a co odhadnuté?
+
+Je kritičnost podložená dopadem na podnikání?
+
+Nejsou data nebo služby přiřazené k hostiteli bez důkazu?
+
+Právní analýza
+
+Jsou údaje o společnosti správné?
+
+Je vyplněný odpovídající sektor a CZ-NACE?
+
+Jsou závěry ověřené podle skutečně platných právních předpisů?
+
+Jsou otevřené otázky jasně uvedené?
+
+Rizika a opatření
+
+Má každé riziko konkrétní důkaz?
+
+Je jeho závažnost zdůvodněná?
+
+Řeší navržené opatření příčinu rizika?
+
+Jsou priority realistické a proveditelné?
+
+Závěrečná zpráva
+
+Obsahuje všechny požadované části?
+
+Neobsahuje zástupné údaje?
+
+Nezaměňuje odhady AI za ověřená fakta?
+
+Je možné dohledat, z jakých vstupů jednotlivá tvrzení vznikla?
+
+11. Bezpečnost, soukromí a právní odpovědnost
+
+Síťový sken prováděj jen na systémech, pro které máš oprávnění. U firemních sítí je vhodné mít schválený rozsah, časové okno, kontaktní osobu a pravidla pro řešení incidentů.
+
+Před odesláním promptů do Gemini zkontroluj, zda neobsahují citlivé údaje. U osobních údajů, interních IP adres, identifikace zařízení a bezpečnostních zjištění ověř, zda je jejich odesílání do externí služby v souladu s interními pravidly a smluvními podmínkami.
+
+Automatická právní analýza je pouze podklad. O použitelnosti právních předpisů rozhodují skutečné charakteristiky subjektu a konkrétní právní podmínky, nikoliv samotný výstup AI.
+
+12. Doporučený provozní postup
+
+Pro běžné použití projektu dodržuj tento postup:
+
+Aktivuj .venv.
+
+Ověř konfiguraci, oprávnění a vstupní údaje.
+
+Spusť kompletní pipeline v režimu ask.
+
+Zkontroluj výsledky profile.json a scan.json.
+
+Ověř právní analýzu v legal.json.
+
+Zkontroluj inventář assets.json.
+
+Dokonči kroky risks, measures a todo.
+
+Zkontroluj výsledný report.md.
+
+Oprav nepodložené závěry a doplň chybějící informace.
+
+Archivuj výstupy spolu s informacemi o rozsahu, oprávnění a datu provedení.
+
+Stručný přehled nejdůležitějších příkazů
+
+Aktivace prostředí
+
+.\.venv\Scripts\Activate.ps1
+
+Kontrola Nmapu
+
+nmap --version
+
+Kompletní audit
+
+python -m auditor run --company company.yaml --scope scope.yaml --config config.yaml --ai-mode ask
+
+Opakování jediného kroku ve stejném běhu
+
+python -m auditor run --only assets --run-id 20261027-231341
+
+Pokračování od hodnocení rizik
+
+python -m auditor run --from risks --run-id 20261027-231341
+
+Kontrola existujícího výsledku
+
+Test-Path .\output\20261027-231341\scan.json
+
+Kontrola platnosti JSON
+
+python -c "import json,pathlib; p=pathlib.Path(r'output\20261027-231341\scan.json'); d=json.loads(p.read_text(encoding='utf-8')); print('JSON OK; počet hostů:',len(d.get('hosts',[])))"
+
+Závěr
+
+Projekt už v dosavadním testu prokázal, že dokáže provést síťový sken, uložit výsledky, vytvořit předběžnou právní analýzu a připravit inventář aktiv.
+
+Dalším cílem je spolehlivě dokončit celou pipeline a ověřit kvalitu výsledných rizik, opatření a reportu. Teprve po doplnění skutečných firemních údajů, ověření právních závěrů a kontrole automaticky vytvořených aktiv lze výstup považovat za použitelný podklad pro skutečný bezpečnostní audit.
+
+Poznámka k úplnosti návodu: Příkazy a chování pipeline popsané výše vycházejí z částí projektu, které jsme při společném řešení ověřili. Přesný instalační postup, konfiguraci Gemini API a případné další parametry je nutné potvrdit podle aktuálního README, pyproject.toml a příslušných konfiguračních souborů projektu.

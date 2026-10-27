@@ -1,0 +1,45 @@
+# Katalog předpisů pro krok 2. Vše má verify: true – před použitím ověř proti
+# aktuálnímu znění (Sbírka zákonů, NÚKIB, EUR-Lex). Katalog doplňuj a udržuj.
+- id: zokb_2025
+  name: Zákon č. 264/2025 Sb., o kybernetické bezpečnosti (česká transpozice NIS2)
+  jurisdiction: CZ
+  applies_when: >
+    Poskytovatel regulované služby v sektorech dle příloh zákona, zpravidla střední a velké
+    podniky (limity dle zákona); režimy nižších a vyšších povinností; orgány veřejné moci.
+  implementing_acts: "Prováděcí vyhlášky – doplň čísla a znění do knowledge/laws/"
+  verify: true
+- id: nis2
+  name: Směrnice (EU) 2022/2555 (NIS2)
+  jurisdiction: EU
+  applies_when: Základní a důležité subjekty v sektorech příloh I a II, size-cap (střední/velký podnik).
+  verify: true
+- id: gdpr
+  name: Nařízení (EU) 2016/679 (GDPR) + zákon č. 110/2019 Sb.
+  jurisdiction: EU/CZ
+  applies_when: Zpracování osobních údajů (čl. 32 – bezpečnost zpracování).
+  verify: true
+- id: dora
+  name: Nařízení (EU) 2022/2554 (DORA)
+  jurisdiction: EU
+  applies_when: Finanční subjekty a jejich kritičtí poskytovatelé ICT.
+  verify: true
+- id: cer
+  name: Směrnice (EU) 2022/2557 (CER) – odolnost kritických subjektů
+  jurisdiction: EU
+  applies_when: Subjekty určené jako kritické.
+  verify: true
+- id: krizovy_zakon_ki
+  name: Zákon č. 240/2000 Sb. (krizový zákon) – prvky kritické infrastruktury
+  jurisdiction: CZ
+  applies_when: Provozovatel prvku kritické infrastruktury (určeno rozhodnutím).
+  verify: true
+- id: pci_dss
+  name: PCI DSS (smluvní standard, ne zákon)
+  jurisdiction: global
+  applies_when: Přijímání/zpracování platebních karet.
+  verify: true
+- id: iso27001
+  name: ISO/IEC 27001:2022 (dobrovolný rámec, užitečný jako mapování)
+  jurisdiction: global
+  applies_when: Dobrovolně / požadavek zákazníků.
+  verify: true

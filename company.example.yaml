@@ -1,0 +1,15 @@
+# Krok 1 – vstup o společnosti (to, co nejde zjistit automaticky, doplň ručně)
+name: Příklad s.r.o.
+ico: "12345678"
+country: CZ
+employees: 120
+annual_turnover_eur: 18000000
+balance_sheet_eur: 15000000
+sector: výroba            # co nejpřesněji (NACE / oblast dle příloh NIS2)
+subsector: ""
+is_public_admin: false
+provides_services_to_state: false
+is_kii_operator: null     # true/false/null = neznámo
+processes_personal_data: true
+accepts_card_payments: true
+notes: ""

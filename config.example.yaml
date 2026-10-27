@@ -1,0 +1,8 @@
+# Zkopíruj na config.yaml. API klíč: export GEMINI_API_KEY=...
+gemini_model_pro: gemini-2.5-pro      # ověř aktuální název modelu
+gemini_model_fast: gemini-2.5-flash
+host_chunk_size: 25                   # kolik hostů na jedno volání Gemini (identifikace aktiv)
+skills_dir: skills
+knowledge_dir: knowledge
+rules_dir: rules
+output_dir: output
