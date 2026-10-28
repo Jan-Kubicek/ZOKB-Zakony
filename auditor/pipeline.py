@@ -18,6 +18,11 @@ def run_pipeline(ctx, start: str | None = None, only: str | None = None) -> None
     for n in STEPS:  # předchozí výsledky z disku (resume)
         if n not in names:
             ctx.load(n)
+    first = STEPS.index(names[0])
+    missing = [n for n in STEPS[:first] if n not in ctx.state]
+    if missing:
+        raise SystemExit(f"Chybí výsledky předchozích kroků ({', '.join(missing)}) v {ctx.run_dir}.\n"
+                         f"  Zvol běh, který je má: py -m auditor run --run-id <RRRRMMDD-HHMMSS> --from {names[0]}")
     for n in names:
         print(f"▶ {n}")
         try:

@@ -9,6 +9,12 @@ from .context import RunContext
 from .pipeline import STEPS, run_pipeline
 
 
+def latest_run(output_dir: Path) -> Path | None:
+    """Nejnovější běh, který už má uložené výsledky kroků (ne prázdný pozůstatek po pádu)."""
+    runs = [d for d in output_dir.iterdir() if d.is_dir() and (d / "profile.json").exists()] if output_dir.exists() else []
+    return max(runs, key=lambda d: d.name, default=None)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="auditor")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -27,7 +33,16 @@ def main() -> None:
     a = ap.parse_args()
 
     settings = load_settings(a.config)
-    run_id = a.run_id or dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    if a.run_id:
+        run_id = a.run_id
+    elif a.start or a.only:  # navazování: použij poslední běh s daty, ne nový prázdný adresář
+        prev = latest_run(settings.output_dir)
+        if prev is None:
+            raise SystemExit("Není na co navázat: v output/ není žádný běh s profile.json. Spusť nejdřív celou pipeline bez --from/--only.")
+        run_id = prev.name
+        print(f"navazuji na poslední běh: {run_id}")
+    else:
+        run_id = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     run_dir = settings.output_dir / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     ctx = RunContext(settings, run_dir, Path(a.company), Path(a.scope), a.enrich, a.scan_file, a.ai_mode)
