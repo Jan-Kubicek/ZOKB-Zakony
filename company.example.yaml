@@ -1,23 +1,17 @@
 # FIKTIVNÍ TESTOVACÍ PROFIL (vymyšlená firma, údaje odpovídají zjištěné síti 192.0.2.0/24).
 # Před ostrým auditem nahraď skutečnými údaji. Tento komentář se do AI neposílá.
-name: Pixelová dílna s.r.o.
+name: Fa.Elena
 ico: ""                    # záměrně prázdné (vymyšlená firma); u skutečné firmy IČO v uvozovkách
 country: CZ
-employees: 7
-annual_turnover_eur: 520000
-balance_sheet_eur: 180000
-sector: IT služby – tvorba webů a e-shopů
-subsector: webový vývoj, správa hostingu a domén pro malé firmy
+employees: 1
+annual_turnover_eur: 7200
+balance_sheet_eur: 3200
+sector: Tvorba dětského oblečení
+subsector: 
 is_public_admin: false
 provides_services_to_state: false
 is_kii_operator: false     # true / false / null (= neznámo)
 processes_personal_data: true
 accepts_card_payments: false
 notes: >-
-  Malá webová agentura (7 lidí: 3 vývojáři, 2 designéři, obchodník, jednatelka) vytváří weby a e-shopy
-  pro malé a střední firmy a spravuje jim hosting, domény a přístupy do administrací. Pracuje z jedné
-  kanceláře s jedním routerem, Wi-Fi a IP kamerou u vchodu; část týmu pracuje z domova na notebookech.
-  Vlastní server v kanceláři nemá – zdrojové kódy jsou v cloudovém Gitu, fakturace běží v online
-  účetním systému, klientské e-shopy jsou na hostingu u dodavatelů. Agentura pracuje s osobními údaji
-  zaměstnanců a s přístupovými údaji a kontakty zákazníků svých klientů. Platby kartou v klientských
-  e-shopech řeší platební brána třetí strany, agentura sama karty nepřijímá.
+  Fa. Elena je jednočlenná společnost, která šije oblečení a prodává ho prostřednictvím vlastních e‑shopů. Pracuje z jedné kanceláře a šicí dílny s routerem, Wi‑Fi a IP kamerou u vchodu. Nemá vlastní server; účetnictví a fakturaci vede online a e‑shopy provozuje na hostingu u dodavatelů. Zpracovává osobní údaje zákazníků a zaměstnanců, pokud nějaké má, a údaje potřebné k vyřízení objednávek. Platby kartou zajišťuje platební brána třetí strany; Fa. Elena sama údaje o platebních kartách nepřijímá

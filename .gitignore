@@ -1,4 +1,3 @@
-
 # Python – virtuální prostředí
 .venv/
 venv/
@@ -16,25 +15,49 @@ secrets/
 *.key
 *.p12
 *.pfx
+*.ovpn
+id_rsa*
+
+# Lokální konfigurace a data se skutečnými údaji (nikdy do repozitáře)
+config.local.yaml
+company.local.yaml
+scope.local.yaml
+config.yaml
+company.yaml
+scope.yaml
+scan.json
+*.bak
+build/
+cyberaudit_ai.egg-info/
 
 # Výstupy auditů a síťových skenů
 output/
 reports/
 scans/
+screenshots/
+backups/
+backups-metabase/
 *.nmap
 *.gnmap
 *.xml
+*.sql
+*.dump
+*.archive.gz
+
+# Dokumenty, notebooky, obrázky, zachycená data
+*.docx
+*.pdf
+*.ipynb
+*.har
+*.png
+*.jpg
+*.jpeg
 
 # Logy a dočasné soubory
 *.log
 logs/
 tmp/
 temp/
-
-# Lokální konfigurace se skutečnými údaji
-config.local.yaml
-company.local.yaml
-scope.local.yaml
 
 # Editory a operační systém
 .vscode/

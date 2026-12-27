@@ -1,9 +1,9 @@
 # Krok 3 – rozsah skenu. Bez vyplněné autorizace se sken NESPUSTÍ.
 authorization:
   confirmed: false          # změň na true až budeš mít písemný souhlas vlastníka sítě
-  authorized_by: ""
-  date: ""
-  document_ref: ""          # číslo smlouvy / souhlasu
+  authorized_by: "<jméno oprávněné osoby>"
+  date: "<datum souhlasu>"
+  document_ref: "<číslo souhlasu>"          # číslo smlouvy / souhlasu
 # Pro zjištění privátních IPv4 sítí lokálních rozhraní nastav true.
 # Stále je vyžadována písemná autorizace; ověř, že nalezené rozsahy patří do schváleného scope.
 auto_detect_local_network: false
@@ -12,4 +12,4 @@ targets:
 exclude: []
 allow_public: false         # veřejné IP jen se souhlasem a explicitně
 max_hosts: 1024
-nmap_profile: full          # quick | standard | full
+nmap_profile: quick          # quick | standard | full
